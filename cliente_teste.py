@@ -41,13 +41,15 @@ async def main():
         command=sys.executable,
         args=[os.path.join(PASTA, "servidor_mcp.py")],
     )
-    async with stdio_client(parametros) as (leitura, escrita):
-        async with ClientSession(leitura, escrita) as sessao:
-            await sessao.initialize()
-            tools = await sessao.list_tools()
-            nomes = [t.name for t in tools.tools]
-            criado = extrair(await sessao.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"}))
-            lista = extrair(await sessao.call_tool("listar_tarefas", {}))
+    # Os logs do servidor (stderr) são descartados: a saída deve ser só o JSON.
+    with open(os.devnull, "w") as descarte:
+        async with stdio_client(parametros, errlog=descarte) as (leitura, escrita):
+            async with ClientSession(leitura, escrita) as sessao:
+                await sessao.initialize()
+                tools = await sessao.list_tools()
+                nomes = [t.name for t in tools.tools]
+                criado = extrair(await sessao.call_tool("criar_tarefa", {"titulo": "tarefa via mcp"}))
+                lista = extrair(await sessao.call_tool("listar_tarefas", {}))
 
     if isinstance(lista, dict):  # lista com um único item, em versões antigas do SDK
         lista = [lista]

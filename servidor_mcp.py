@@ -5,7 +5,12 @@ Expõe duas tools que chamam a API REST de tarefas do exercício 4.1
 Transporte: stdio (o cliente inicia este arquivo como subprocesso).
 """
 
+import logging
+
 import httpx
+
+# Silencia os logs do httpx ("HTTP Request: ..."), para que a saída fique limpa.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # O SDK oficial do MCP renomeou FastMCP para MCPServer na versão 2.x.
 # Este bloco funciona com as duas versões.
